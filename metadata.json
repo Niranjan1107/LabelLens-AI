@@ -1,0 +1,6 @@
+{
+  "name": "LabelLens",
+  "description": "AI-powered packaged food label analysis platform that detects hidden sugar aliases, ingredient splitting, allergens, and label inconsistencies with personalized health risk scoring in English and Tamil.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
