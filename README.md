@@ -1,196 +1,582 @@
-# LabelLens — AI-Powered Hidden Harmful Ingredient Detection System
+# 🥗 LabelLens – AI-Powered Hidden Harmful Ingredient Detection System
 
-LabelLens is a full-stack, cross-platform (desktop & mobile PWA) packaged food label analysis platform. It extracts ingredient lists and nutrition panels via multimodal OCR, identifies hidden ingredient aliases, flags position-weighted ingredient splitting patterns, calculates personalized WHO/ICMR health risk scores, evaluates label consistency, suggests Open Food Facts alternatives, and explains findings in **English** and **Tamil** with downloadable PDF reports.
+<p align="center">
+  <strong>Decode Food Labels. Detect Hidden Risks. Make Smarter Choices.</strong>
+</p>
 
-> **Disclaimer:** LabelLens is a food-awareness and ingredient transparency application, not a medical diagnosis system.
-
----
-
-## Problem Statement
-
-Packaged food labels frequently obscure high levels of sugar, sodium, unhealthy fats, allergens, and synthetic additives behind unfamiliar chemical names, INS/E-numbers, and **ingredient splitting** (splitting one sweetener across multiple aliases so each appears lower in the ingredient list). Everyday shoppers—especially those managing diabetes, hypertension, heart conditions, or food allergies—need a fast, transparent way to decode labels against their personal health profile.
+<p align="center">
+  An AI-powered packaged food label analysis platform that transforms complex ingredient lists into understandable, personalized food insights.
+</p>
 
 ---
 
-## Main Features
+## 📌 Project Overview
 
-- **Authentication & Health Profile**: `scrypt`-hashed email/password auth, HMAC-SHA256 Bearer + `HttpOnly` cookie sessions, password reset workflow, optional Firebase Google Sign-In, and a 4-step health onboarding wizard (age, weight, diabetes/high BP/heart conditions, food allergies, dietary preferences, preferred language).
-- **Multimodal Food Label OCR**: Validates JPG/JPEG/PNG file signatures and extracts verbatim ingredient order, nutrition per 100g, barcode, FSSAI number, and MFG/EXP dates via server-side Gemini Vision (`gemini-4-hydrogen`).
-- **Alias-Aware Detection Engine**: Multi-stage matching combining exact dictionary lookup (79 seeded aliases), fuzzy matching (`tokenSortRatio`, `jaroWinklerSimilarity`), and character 3-gram cosine similarity. Unknown items remain marked as `unrecognized`.
-- **Position-Weighted Splitting Detector**: Applies $w(i) = \frac{n - i + 1}{n}$ to group split aliases by category, compute combined weights and effective rank shifts, and flag potential splitting patterns.
-- **Personalized Health Risk Scoring (0–100)**: Evaluates sugar, sodium, saturated/trans fats, calories, additives, and splitting against WHO/ICMR guidance with user condition weighting (`SAFE` 0–33, `CAUTION` 34–66, `AVOID` 67–100) and immediate allergen alerts.
-- **Label Authenticity & Consistency (0–100)**: Runs 9 automated checks including Atwater calorie math, sugar vs. carbohydrates, sodium vs. salt ratio, total nutrient mass, ingredient-nutrition alignment, Open Food Facts barcode lookup, FSSAI 14-digit format check, MFG/EXP date order, and print legibility.
-- **Bilingual English & Tamil + PDF Reports**: Instant UI and analysis switching between English and Tamil, optional Web Speech API readout, product comparison, favorites, insights, and downloadable PDF reports via PDFKit.
-- **Admin & Model Evaluation Console**: Aggregate user/scan counts, live Alias Dictionary management, and Precision / Recall / F1 benchmark evaluation.
+**LabelLens** is a full-stack, cross-platform food label analysis platform designed to help consumers understand what is really inside packaged food products.
 
----
+It uses multimodal AI-powered OCR, alias-aware ingredient detection, position-weighted ingredient splitting analysis, personalized health risk scoring, and label authenticity verification to uncover potentially harmful ingredients hidden behind unfamiliar chemical names, INS/E-numbers, and misleading ingredient arrangements.
 
-## Technology Stack
+The platform supports desktop and mobile Progressive Web App (PWA) experiences, with bilingual English and Tamil explanations and downloadable PDF reports.
 
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router v7, Recharts, Motion, Lucide React, `vite-plugin-pwa`, Firebase JS SDK (`firebase/auth`)
-- **Backend**: Node.js 24 (`node:sqlite`, `node:crypto`, `node:test`), Express 4, Multer, PDFKit, `@google/genai`
-- **Database**: SQLite (`data/labellens.db` in WAL mode)
+> **Disclaimer:** LabelLens is a food-awareness and ingredient transparency application, not a medical diagnosis system. Its scores and recommendations are informational and should not replace professional medical or dietary advice.
 
 ---
 
-## Project Architecture
+## 🎯 Problem Statement
+
+Packaged food labels frequently obscure high levels of sugar, sodium, unhealthy fats, allergens, and synthetic additives behind unfamiliar chemical names, INS/E-numbers, and ingredient splitting.
+
+Ingredient splitting occurs when manufacturers list different forms or aliases of a similar ingredient separately, potentially making each appear lower in the ingredient list.
+
+Everyday shoppers, especially people managing diabetes, hypertension, heart conditions, or food allergies, need a fast and transparent way to decode food labels and understand their potential health implications.
+
+**LabelLens addresses this problem through AI-powered ingredient transparency and personalized food awareness.**
+
+---
+
+## ✨ Main Features
+
+### 1. Authentication & Personalized Health Profile
+- Secure email/password authentication using scrypt password hashing.
+- HMAC-SHA256 Bearer token and HttpOnly cookie sessions.
+- Password reset workflow.
+- Optional Firebase Google Sign-In.
+- Four-step health onboarding wizard.
+- User profiles covering:
+  - Age and weight.
+  - Diabetes.
+  - High blood pressure.
+  - Heart conditions.
+  - Food allergies.
+  - Dietary preferences.
+  - Preferred language.
+
+### 2. Multimodal Food Label OCR
+- Food label image upload and validation.
+- JPG, JPEG, and PNG file-signature verification.
+- Server-side Gemini Vision OCR.
+- Extracts:
+  - Ingredient lists in their original order.
+  - Nutrition information per 100g.
+  - Product barcode.
+  - FSSAI registration number.
+  - Manufacturing date.
+  - Expiry date.
+
+### 3. Alias-Aware Hidden Ingredient Detection
+A multi-stage ingredient matching engine that combines:
+
+- Exact dictionary lookup using 79 seeded ingredient aliases.
+- Fuzzy matching with `tokenSortRatio`.
+- Jaro-Winkler similarity.
+- Character 3-gram cosine similarity.
+- Unknown ingredients remain explicitly marked as unrecognized.
+
+### 4. Position-Weighted Ingredient Splitting Detection
+
+Identifies potential ingredient splitting patterns by grouping related aliases and evaluating their combined ingredient weights.
+
+The position-weighting formula is:
+
+\[
+w(i)=\frac{n-i+1}{n}
+\]
+
+Where:
+- `n` = total number of ingredients.
+- `i` = ingredient position.
+- `w(i)` = position-based ingredient weight.
+
+The engine evaluates:
+- Related ingredient aliases.
+- Combined category weights.
+- Effective ingredient rank shifts.
+- Potential splitting patterns.
+
+### 5. Personalized Health Risk Scoring
+
+Generates a personalized food risk score from **0–100** by evaluating:
+
+- Sugar.
+- Sodium.
+- Saturated and trans fats.
+- Calories.
+- Additives.
+- Potential ingredient splitting.
+- User-specific health conditions.
+- Immediate allergen alerts.
+
+Risk categories:
+
+| Score | Classification |
+|---|---|
+| 0–33 | SAFE |
+| 34–66 | CAUTION |
+| 67–100 | AVOID |
+
+The scoring system uses WHO/ICMR guidance as reference inputs and applies user-condition weighting.
+
+### 6. Label Authenticity & Consistency Analysis
+
+Performs nine automated checks to identify possible inconsistencies in packaged food labels:
+
+1. Atwater calorie calculation.
+2. Sugar versus carbohydrate consistency.
+3. Sodium versus salt ratio.
+4. Total nutrient mass consistency.
+5. Ingredient and nutrition alignment.
+6. Open Food Facts barcode lookup.
+7. FSSAI 14-digit format validation.
+8. Manufacturing and expiry date order.
+9. Printed label legibility.
+
+Produces a label authenticity and consistency score from **0–100**.
+
+### 7. Bilingual English & Tamil Experience
+- Instant English and Tamil interface switching.
+- Bilingual food analysis explanations.
+- Optional Web Speech API readout.
+- Accessible food-awareness information.
+
+### 8. Food Discovery & Comparison
+- Open Food Facts product lookup.
+- Alternative product suggestions.
+- Product comparison.
+- Favorite products.
+- Personalized food insights.
+- Notifications.
+
+### 9. Downloadable PDF Reports
+- PDFKit-powered report generation.
+- Food ingredient analysis.
+- Nutrition information.
+- Hidden ingredient findings.
+- Personalized risk assessment.
+- English and Tamil report support.
+
+### 10. Admin & Model Evaluation Console
+- Aggregate user statistics.
+- Food scan statistics.
+- Live ingredient alias dictionary management.
+- Alias dictionary CRUD operations.
+- Precision, Recall, and F1 benchmark evaluation.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Build Tool | Vite 8 |
+| Styling | Tailwind CSS v4 |
+| Routing | React Router v7 |
+| Charts | Recharts |
+| Animations | Motion |
+| Icons | Lucide React |
+| PWA | vite-plugin-pwa |
+| Authentication | scrypt, HMAC-SHA256, Firebase JS SDK |
+| Backend | Node.js 24, Express 4 |
+| AI / OCR | Google Gemini Vision, @google/genai |
+| File Upload | Multer |
+| PDF Reports | PDFKit |
+| Database | SQLite using node:sqlite |
+| Testing | node:test |
+| Deployment | Docker, Render |
+
+---
+
+## 🏗️ Project Architecture
 
 ```text
-React 19 + Vite PWA (src/)
-   │
-   ├── Firebase Auth SDK (Google Sign-In popup -> Firebase ID token)
-   └── REST API + HttpOnly Cookie / Bearer Token (src/lib/api.ts)
-          │
-          ▼
-Express Server (server.ts + server/routes/)
-   ├── /api/auth/*     ── scrypt + HMAC-SHA256 sessions + Firebase token verification
-   ├── /api/scans/*    ── Multer upload -> Gemini Vision OCR -> Alias/Splitting/Risk/Auth -> PDFKit
-   ├── /api/admin/*    ── Aggregate stats, Alias Dictionary CRUD, F1 evaluator
-   └── /api/*          ── Explorer, favorites, notifications, insights
-          │
-          ▼
-SQLite (data/labellens.db via server/db/database.ts)
+                   LABEL LENS
+                       |
+          React 19 + Vite Progressive Web App
+                       |
+          +------------+-------------+
+          |                          |
+     Firebase Auth              REST API
+     Google Sign-In        HttpOnly Cookie /
+       (Optional)             Bearer Token
+          |                          |
+          +------------+-------------+
+                       |
+                       v
+                EXPRESS SERVER
+                  (server.ts)
+                       |
+       +---------------+----------------+
+       |               |                |
+       v               v                v
+   AUTH ROUTES      SCAN ROUTES      ADMIN ROUTES
+       |               |                |
+   scrypt +        Multer Upload     Statistics
+   HMAC Sessions        |            Alias CRUD
+       |                v            F1 Evaluator
+       |           Gemini Vision
+       |                |
+       |                v
+       |        INGREDIENT ANALYSIS
+       |                |
+       |       +--------+---------+
+       |       |        |         |
+       |       v        v         v
+       |     Alias   Splitting   Risk &
+       |    Detection Detector  Authenticity
+       |       |        |         |
+       |       +--------+---------+
+       |                |
+       |                v
+       |          PDFKit Reports
+       |                |
+       +----------------+
+                       |
+                       v
+                SQLITE DATABASE
+                data/labellens.db
 ```
 
 ---
 
-## Folder Structure
+## 📂 Folder Structure
 
 ```text
-├── server.ts                  # Express + Vite middleware / production static entry
+LabelLens/
+│
+├── server.ts
+│
 ├── server/
-│   ├── ai/                    # OCR extractor, alias engine, splitting, risk scorer, authenticity, evaluator
-│   ├── auth/                  # Password hashing, HMAC tokens, cookie/CSRF middleware
-│   ├── db/database.ts         # SQLite schema, migrations, and alias dictionary seeding
-│   ├── reports/pdfGenerator.ts# Bilingual PDF report builder
-│   ├── routes/                # authRoutes, scanRoutes, explorerRoutes, adminRoutes
-│   └── tests/engine.test.ts   # Backend AI & scoring unit tests
+│   ├── ai/
+│   │   ├── OCR Extractor
+│   │   ├── Alias Detection Engine
+│   │   ├── Ingredient Splitting Detector
+│   │   ├── Health Risk Scorer
+│   │   ├── Authenticity Analyzer
+│   │   └── Model Evaluator
+│   │
+│   ├── auth/
+│   │   ├── Password Hashing
+│   │   ├── HMAC Tokens
+│   │   ├── Cookie Middleware
+│   │   └── CSRF Protection
+│   │
+│   ├── db/
+│   │   └── database.ts
+│   │
+│   ├── reports/
+│   │   └── pdfGenerator.ts
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.ts
+│   │   ├── scanRoutes.ts
+│   │   ├── explorerRoutes.ts
+│   │   └── adminRoutes.ts
+│   │
+│   └── tests/
+│       └── engine.test.ts
+│
 ├── src/
-│   ├── assets/images/         # Bundled UI photography
-│   ├── components/            # AppShell, BrandLogo, RiskGauge, NotificationCenter, etc.
-│   ├── context/               # AuthContext, CompareContext
-│   ├── i18n/translations.ts   # English & Tamil UI strings
-│   ├── lib/                   # api.ts, firebaseAuth.ts
-│   └── pages/                 # Login, Register, Onboarding, Dashboard, ScanFood, ScanResult, etc.
-├── scripts/start.mjs          # Cross-platform production runner
-├── public/                    # PWA icons and manifests
-├── firestore.rules            # Least-privilege Firestore security rules
-├── firebase.json              # Firebase rules configuration
-├── Dockerfile                 # Container build for Node 24 deployment
-├── render.yaml                # Render Blueprint deployment config
-└── .env.example               # Environment variable template
+│   ├── assets/
+│   │   └── images/
+│   │
+│   ├── components/
+│   ├── context/
+│   ├── i18n/
+│   │   └── translations.ts
+│   │
+│   ├── lib/
+│   │   ├── api.ts
+│   │   └── firebaseAuth.ts
+│   │
+│   └── pages/
+│       ├── Login
+│       ├── Register
+│       ├── Onboarding
+│       ├── Dashboard
+│       ├── ScanFood
+│       └── ScanResult
+│
+├── scripts/
+│   └── start.mjs
+│
+├── public/
+│   ├── PWA Icons
+│   └── Manifests
+│
+├── firestore.rules
+├── firebase.json
+├── Dockerfile
+├── render.yaml
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
 ---
 
-## Installation
+## ⚙️ Installation & Setup
 
-1. **Prerequisites**: Node.js `>= 22.5` (tested on Node `v24.16.0` for `node:sqlite`).
-2. **Install dependencies**:
-   ```bash
-   npm install --legacy-peer-deps
-   ```
-   *(Uses `--legacy-peer-deps` due to an optional `esbuild` peer range mismatch on `vite@8`.)*
-3. **Create your local environment file**:
-   ```bash
-   cp .env.example .env
-   ```
+### Prerequisites
 
----
+- Node.js >= 22.5.
+- npm.
+- Google Gemini API key for live OCR functionality.
+- Firebase project for optional Google Sign-In.
 
-## Environment Variables
+Tested with Node.js v24.16.0.
 
-Configure these in `.env` (for local runs) or your hosting provider's environment settings:
-
-| Variable | Side | Required | Purpose |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | Backend | Yes (for OCR) | Google Gemini API key for food label OCR |
-| `GEMINI_MODEL` | Backend | No | Override OCR model (defaults to `gemini-4-hydrogen`) |
-| `SESSION_SECRET` | Backend | Recommended | Min 16-char secret for signing session tokens |
-| `PORT` | Backend | No | Listening port (defaults to `3000`) |
-| `APP_URL` | Backend | No | Public application URL |
-| `ADMIN_PASSCODE` | Backend | No | Optional admin elevation passcode |
-| `GOOGLE_CLIENT_ID` | Backend | No | Optional standalone Google OAuth Client ID |
-| `FIREBASE_API_KEY` | Backend | For Google Auth | Firebase Web API key used server-side to verify ID tokens |
-| `FIREBASE_PROJECT_ID` | Backend | For Google Auth | Firebase Project ID |
-| `VITE_FIREBASE_API_KEY` | Frontend | For Google Auth | Public Firebase Web SDK API key |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Frontend | For Google Auth | Firebase Auth domain (`<project>.firebaseapp.com`) |
-| `VITE_FIREBASE_PROJECT_ID` | Frontend | For Google Auth | Firebase Project ID |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Frontend | Optional | Firebase Storage bucket |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Frontend | Optional | Firebase Messaging sender ID |
-| `VITE_FIREBASE_APP_ID` | Frontend | Optional | Firebase Web App ID |
-
----
-
-## Database Setup
-
-- SQLite is initialized automatically on startup via `initDatabase()` in `server/db/database.ts`.
-- On a fresh run, `data/labellens.db` is created automatically with all tables (`users`, `health_profiles`, `scans`, `scan_findings`, `alias_dictionary`, `products_cache`, `admin_config`, `favorites`, `notifications`) and 79 seeded ingredient aliases.
-- Existing `data/labellens.db` files are never overwritten (`CREATE TABLE IF NOT EXISTS` + non-destructive column migrations).
-
----
-
-## Firebase Setup (Google Sign-In)
-
-1. Create a dedicated Firebase project in [Firebase Console](https://console.firebase.google.com/).
-2. Enable **Authentication → Sign-in method → Google**.
-3. Under **Authentication → Settings → Authorized domains**, add `localhost` and your deployed domain.
-4. Register a **Web App** and copy its values into `VITE_FIREBASE_*`, `FIREBASE_API_KEY`, and `FIREBASE_PROJECT_ID` in `.env`.
-5. In **Google Cloud Console → APIs & Services → Credentials**, restrict the Web API key by **HTTP referrers** and **API restrictions** (Identity Toolkit API + Token Service API only).
-6. If Firestore is enabled on the project, deploy `firestore.rules`:
-   ```bash
-   npx firebase-tools deploy --only firestore:rules
-   ```
-
----
-
-## Gemini API Setup
-
-1. Generate an API key in [Google AI Studio](https://aistudio.google.com/).
-2. Set `GEMINI_API_KEY` in `.env` (server-side only—never use a `VITE_` prefix).
-
----
-
-## Development & Production Commands
+### 1. Clone the Repository
 
 ```bash
-# TypeScript check
+git clone https://github.com/YOUR_USERNAME/LabelLens-AI.git
+
+cd LabelLens-AI
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install --legacy-peer-deps
+```
+
+`--legacy-peer-deps` is used because of an optional esbuild peer-range mismatch with Vite 8.
+
+### 3. Configure Environment Variables
+
+Create your local `.env` file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS:**
+
+```bash
+cp .env.example .env
+```
+
+### 4. Configure API Credentials
+
+Open `.env` and configure the required environment variables.
+
+---
+
+## 🔑 Environment Variables
+
+| Variable | Side | Required | Purpose |
+|---|---|---|---|
+| GEMINI_API_KEY | Backend | Yes for OCR | Gemini API key |
+| GEMINI_MODEL | Backend | No | OCR model override |
+| SESSION_SECRET | Backend | Recommended | Session signing secret |
+| PORT | Backend | No | Server port (default 3000) |
+| APP_URL | Backend | No | Public application URL |
+| ADMIN_PASSCODE | Backend | No | Optional admin elevation |
+| GOOGLE_CLIENT_ID | Backend | No | Optional standalone OAuth client |
+| FIREBASE_API_KEY | Backend | Google Auth | Firebase API key for ID-token verification |
+| FIREBASE_PROJECT_ID | Backend | Google Auth | Firebase project ID |
+| VITE_FIREBASE_API_KEY | Frontend | Google Auth | Public Firebase Web SDK key |
+| VITE_FIREBASE_AUTH_DOMAIN | Frontend | Google Auth | Firebase authentication domain |
+| VITE_FIREBASE_PROJECT_ID | Frontend | Google Auth | Firebase project ID |
+| VITE_FIREBASE_STORAGE_BUCKET | Frontend | Optional | Firebase Storage bucket |
+| VITE_FIREBASE_MESSAGING_SENDER_ID | Frontend | Optional | Firebase messaging sender ID |
+| VITE_FIREBASE_APP_ID | Frontend | Optional | Firebase application ID |
+
+**Important:** Never expose `GEMINI_API_KEY` or `SESSION_SECRET` in frontend code. Only `VITE_FIREBASE_*` values intended for browser Firebase configuration should be bundled into the frontend.
+
+---
+
+## 🗄️ Database Setup
+
+LabelLens uses SQLite with Write-Ahead Logging (WAL) mode.
+
+Database location:
+
+```text
+data/labellens.db
+```
+
+Database initialization happens automatically through:
+
+```text
+server/db/database.ts
+```
+
+On a fresh installation, the application initializes the required tables:
+
+- users
+- health_profiles
+- scans
+- scan_findings
+- alias_dictionary
+- products_cache
+- admin_config
+- favorites
+- notifications
+
+The initial alias dictionary contains 79 seeded ingredient aliases.
+
+Existing database files are preserved through `CREATE TABLE IF NOT EXISTS` and non-destructive column migrations.
+
+---
+
+## 🔐 Firebase Setup – Optional Google Sign-In
+
+Firebase is used for optional Google Sign-In.
+
+1. Create or select a Firebase project.
+2. Enable Authentication.
+3. Enable Google as a sign-in provider.
+4. Add `localhost` and your deployed domain to Authorized Domains.
+5. Register a Firebase Web App.
+6. Configure the relevant `VITE_FIREBASE_*`, `FIREBASE_API_KEY`, and `FIREBASE_PROJECT_ID` environment variables.
+
+If Firestore is enabled, deploy the security rules using:
+
+```bash
+npx firebase-tools deploy --only firestore:rules
+```
+
+Do not commit Firebase private configuration or service-account credentials.
+
+---
+
+## 🤖 Gemini AI Setup
+
+LabelLens uses Google Gemini Vision for food label OCR and ingredient extraction.
+
+1. Visit [Google AI Studio](https://aistudio.google.com/).
+2. Generate a Gemini API key.
+3. Add the key to the backend `.env` file:
+
+```env
+GEMINI_API_KEY=your_actual_api_key
+GEMINI_MODEL=gemini-4-hydrogen
+```
+
+**Security:** Keep the Gemini API key exclusively on the backend. Never use a `VITE_` prefix for this secret.
+
+---
+
+## ▶️ Development & Production Commands
+
+### TypeScript Validation
+
+```bash
 npm run lint
+```
 
-# Backend AI & scoring unit tests
+### Run Backend Unit Tests
+
+```bash
 npm test
+```
 
-# Start development server (Express + Vite HMR on port 3000)
+### Start Development Server
+
+```bash
 npm run dev
+```
 
-# Build production client bundle (dist/)
+### Build Production Application
+
+```bash
 npm run build
+```
 
-# Start production server (cross-platform via scripts/start.mjs)
+### Start Production Server
+
+```bash
 npm start
 ```
 
----
+Default local server:
 
-## Security Information
-
-- **Never commit** `.env`, `firebase-applet-config.json`, service-account JSONs, private keys, `data/*.db*`, or `uploads/`.
-- Server-side `GEMINI_API_KEY` and `SESSION_SECRET` are strictly confined to Node.js backend code.
-- Firebase Web SDK keys (`VITE_FIREBASE_*`) are public client identifiers bundled into `dist/` by design and must be protected with HTTP referrer and API restrictions in Google Cloud Console.
-- Session cookies use `HttpOnly`, `SameSite=Lax` on HTTP `localhost` and `SameSite=None; Secure; Partitioned` on HTTPS, plus CSRF origin/header verification on cookie mutations.
+```text
+http://localhost:3000
+```
 
 ---
 
-## Limitations
+## 🛡️ Security Information
 
-- Food label OCR requires a valid `GEMINI_API_KEY` and internet connectivity.
-- Open Food Facts barcode lookups and alternatives require outbound network access and depend on product availability in Open Food Facts.
-- Local SQLite (`data/`) and uploaded images (`uploads/`) require a persistent disk volume when deployed to container platforms like Render.
+LabelLens follows several security practices:
+
+- scrypt-based password hashing.
+- HMAC-SHA256 session token signing.
+- HttpOnly session cookies.
+- CSRF origin/header verification for cookie-based mutations.
+- Server-side Firebase ID-token verification for Google Sign-In.
+- Image file-signature validation.
+- Environment-based secret management.
+- Backend-only Gemini API credentials.
+- SQLite database excluded from Git.
+- Uploaded images excluded from Git.
+- Private keys and service-account files excluded from Git.
+
+### Files That Must Never Be Committed
+
+```text
+.env
+firebase-applet-config.json
+data/*.db
+data/*.db-wal
+data/*.db-shm
+uploads/
+service-account.json
+*.pem
+*.key
+*.p12
+```
+
+Firebase Web SDK configuration values are public client identifiers, not private service-account credentials. Protect the associated API key with appropriate restrictions and secure Firebase Authentication rules.
 
 ---
 
-## Future Enhancements
+## ⚠️ Limitations
 
-- Multilingual OCR support for regional Indian ingredient labels (Tamil, Hindi).
-- Barcode camera scanner directly inside the Scan Food page.
-- Automated email delivery for password resets and email-change verification codes.
+- Live food label OCR requires a valid Gemini API key and internet connectivity.
+- Open Food Facts lookups and alternative suggestions require internet access and depend on product availability.
+- OCR accuracy depends on image quality, lighting, label orientation, and printed text clarity.
+- Ingredient alias detection may not recognize every regional or newly introduced ingredient.
+- Risk scores are informational and should not be interpreted as clinical assessments.
+- SQLite databases and uploaded images require persistent storage when deployed on platforms such as Render.
+- Google Sign-In requires valid Firebase configuration and authorized domains.
+
+---
+
+## 🚀 Future Enhancements
+
+- Multilingual OCR for regional Indian food labels, including Tamil and Hindi.
+- Built-in barcode camera scanning.
+- Automated email delivery for password resets.
+- Email-change verification.
+- Expanded regional ingredient alias dictionary.
+- Improved food product comparison.
+- Additional food transparency and nutritional insights.
+
+---
+
+## 🌱 Project Vision
+
+**LabelLens aims to make packaged food labels easier to understand, helping consumers make more informed food choices through AI-powered ingredient transparency.**
+
+Decode ingredients. Understand risks. Choose smarter.
+
+---
+
+## 👨‍💻 Author & Project
+
+**Project:** LabelLens – AI-Powered Hidden Harmful Ingredient Detection System
+
+**Category:** Artificial Intelligence | Full-Stack Development | Food Technology | Health Awareness
+
+**Repository:** [LabelLens-AI](https://github.com/YOUR_USERNAME/LabelLens-AI)
+
+---
+
+<p align="center">
+  <strong>Made with ❤️ for smarter food awareness.</strong>
+</p>
